@@ -1,0 +1,33 @@
+{
+  "name": "chatgpt-viewer",
+  "version": "1.0.0",
+  "description": "ChatGPT对话查看器 - 以ChatGPT风格显示导出的Markdown对话",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "marked": "^12.0.0",
+    "highlight.js": "^11.9.0",
+    "katex": "^0.16.9"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "com.chatgpt.viewer",
+    "productName": "ChatGPT Viewer",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

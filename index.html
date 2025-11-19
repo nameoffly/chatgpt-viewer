@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- 引入KaTeX用于渲染数学公式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <!-- 引入highlight.js用于代码高亮 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/es/highlight.min.js"></script>
+    <!-- 引入marked.js用于Markdown解析 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧边栏 - 文件列表 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>对话列表</h2>
+                <button id="openFolderBtn" class="primary-btn">打开文件夹</button>
+            </div>
+            <div id="fileList" class="file-list">
+                <div class="empty-state">
+                    <p>点击"打开文件夹"选择包含Markdown文件的文件夹</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右侧主内容区 -->
+        <main class="main-content">
+            <div class="chat-header">
+                <h1 id="chatTitle">ChatGPT Viewer</h1>
+            </div>
+            <div id="chatContainer" class="chat-container">
+                <div class="welcome-message">
+                    <h2>欢迎使用 ChatGPT Viewer</h2>
+                    <p>选择一个对话文件开始查看</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

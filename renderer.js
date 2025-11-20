@@ -66,7 +66,7 @@ function displayFolderList() {
             </div>
             <div class="folder-files expanded">
                 ${folder.files.map(file => `
-                    <div class="file-item" data-path="${file.path}" data-folder-path="${folder.path}">
+                    <div class="file-item" data-path="${file.path}" data-folder-path="${file.folderPath}">
                         ${file.name}
                     </div>
                 `).join('')}
@@ -269,9 +269,8 @@ async function processImages() {
 
             try {
                 const base64 = await window.electronAPI.readImage(imagePath);
-                if (base64) {
-                    img.src = base64;
-                }
+                if (!base64) continue;
+                img.src = base64;
             } catch (error) {
                 console.error('图片加载失败:', imagePath, error);
             }

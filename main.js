@@ -21,7 +21,7 @@ function createWindow() {
 
     mainWindow.loadFile('index.html');
 
-    // 开发时打开DevTools
+    // 开发时打开 DevTools
     // mainWindow.webContents.openDevTools();
 }
 
@@ -56,28 +56,49 @@ ipcMain.handle('select-folder', async () => {
     return scanFolder(folderPath);
 });
 
-// 扫描文件夹，获取所有.md文件
-function scanFolder(folderPath) {
-    try {
-        const files = fs.readdirSync(folderPath);
-        const mdFiles = files
-            .filter(file => file.endsWith('.md'))
-            .map(file => ({
-                name: file,
-                path: path.join(folderPath, file)
-            }));
+// 递归扫描目录，收集所有 .md 文件，并保留各自的所在文件夹路径
+function scanFolder(rootPath) {
+    const mdFiles = [];
+    const stack = [rootPath];
 
-        return {
-            folderPath: folderPath,
-            files: mdFiles
-        };
-    } catch (error) {
-        console.error('扫描文件夹失败:', error);
-        return null;
+    while (stack.length > 0) {
+        const currentDir = stack.pop();
+        let entries = [];
+
+        try {
+            entries = fs.readdirSync(currentDir, { withFileTypes: true });
+        } catch (error) {
+            console.error('扫描文件夹失败:', currentDir, error);
+            continue;
+        }
+
+        for (const entry of entries) {
+            const fullPath = path.join(currentDir, entry.name);
+
+            if (entry.isDirectory()) {
+                stack.push(fullPath);
+                continue;
+            }
+
+            if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+                mdFiles.push({
+                    name: path.relative(rootPath, fullPath).replace(/\\/g, '/'),
+                    path: fullPath,
+                    folderPath: path.dirname(fullPath)
+                });
+            }
+        }
     }
+
+    mdFiles.sort((a, b) => a.name.localeCompare(b.name));
+
+    return {
+        folderPath: rootPath,
+        files: mdFiles
+    };
 }
 
-// 读取Markdown文件内容
+// 读取 Markdown 文件内容
 ipcMain.handle('read-file', async (event, filePath) => {
     try {
         const content = fs.readFileSync(filePath, 'utf-8');
@@ -93,7 +114,7 @@ ipcMain.handle('read-file', async (event, filePath) => {
     }
 });
 
-// 读取图片文件（转为base64）
+// 读取图片文件（转为 base64）
 ipcMain.handle('read-image', async (event, imagePath) => {
     try {
         // 规范化路径（将正斜杠转为系统路径分隔符）
@@ -107,7 +128,7 @@ ipcMain.handle('read-image', async (event, imagePath) => {
         const imageBuffer = fs.readFileSync(normalizedPath);
         const base64 = imageBuffer.toString('base64');
 
-        // 获取图片MIME类型
+        // 获取图片 MIME 类型
         const ext = path.extname(normalizedPath).toLowerCase();
         const mimeTypes = {
             '.png': 'image/png',
